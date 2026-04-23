@@ -1,6 +1,6 @@
 const express = require('express');
 const path = require('path');
-const { generateMockPrices } = require('./src/prices');
+const { generateMockPrices, fetchNordpoolSpotPrices } = require('./src/prices');
 const { calculateCheapestWindow } = require('./src/scheduler');
 const { readSettings, saveSettings } = require('./src/store');
 
@@ -10,8 +10,13 @@ const port = process.env.PORT || 3000;
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-app.get('/api/prices', (_req, res) => {
-  res.json(generateMockPrices());
+app.get('/api/prices', async (_req, res) => {
+  try {
+    const prices = await fetchNordpoolSpotPrices();
+    res.json(prices);
+  } catch {
+    res.json(generateMockPrices());
+  }
 });
 
 app.get('/api/settings', (_req, res) => {
@@ -38,9 +43,15 @@ app.post('/api/settings', (req, res) => {
   return res.json(saved);
 });
 
-app.get('/api/plan', (_req, res) => {
+app.get('/api/plan', async (_req, res) => {
   const settings = readSettings();
-  const prices = generateMockPrices();
+  let prices;
+
+  try {
+    prices = await fetchNordpoolSpotPrices();
+  } catch {
+    prices = generateMockPrices();
+  }
 
   // Keep the API simple for the UI: one response contains both input and result.
   const schedule = calculateCheapestWindow(prices, settings.departureTime, settings.chargingDurationHours);

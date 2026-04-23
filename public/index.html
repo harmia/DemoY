@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EV Charging Scheduler</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <section class="card">
+        <h1>EV Charging Scheduler</h1>
+        <p class="subtle">Find the cheapest charging window before departure.</p>
+
+        <form id="settings-form" class="form-grid">
+          <label>
+            Departure time
+            <input type="time" id="departureTime" required />
+          </label>
+
+          <label>
+            Charging duration (hours)
+            <input type="number" id="chargingDurationHours" min="1" max="24" step="1" required />
+          </label>
+
+          <button type="submit">Update plan</button>
+        </form>
+      </section>
+
+      <section class="card" id="result-card">
+        <h2>Charging plan</h2>
+        <div id="plan-summary" class="summary"></div>
+        <div id="timeline" class="timeline" aria-label="Electricity price timeline"></div>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

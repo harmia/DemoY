@@ -26,7 +26,12 @@ function saveSettings(settings) {
     chargingDurationHours: Number(settings.chargingDurationHours)
   };
 
-  fs.writeFileSync(storePath, JSON.stringify(sanitized, null, 2));
+  try {
+    fs.writeFileSync(storePath, JSON.stringify(sanitized, null, 2));
+  } catch (error) {
+    throw new Error(`Failed to save charging settings: ${error.message}`);
+  }
+
   return sanitized;
 }
 

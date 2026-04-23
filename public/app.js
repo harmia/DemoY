@@ -9,6 +9,10 @@ function hourLabel(isoTime) {
   return `${String(d.getHours()).padStart(2, '0')}:00`;
 }
 
+function showError(message) {
+  summary.textContent = message;
+}
+
 function renderTimeline(prices, schedule) {
   const maxPrice = Math.max(...prices.map((p) => p.price));
   const scheduledTimes = new Set((schedule?.slots || []).map((slot) => slot.time));
@@ -38,29 +42,47 @@ function renderSummary(schedule, settings) {
 }
 
 async function loadPlan() {
-  const response = await fetch('/api/plan');
-  const data = await response.json();
+  try {
+    const response = await fetch('/api/plan');
+    if (!response.ok) {
+      throw new Error('Unable to load charging plan right now.');
+    }
 
-  departureInput.value = data.settings.departureTime;
-  durationInput.value = data.settings.chargingDurationHours;
+    const data = await response.json();
 
-  renderSummary(data.schedule, data.settings);
-  renderTimeline(data.prices, data.schedule);
+    departureInput.value = data.settings.departureTime;
+    durationInput.value = data.settings.chargingDurationHours;
+
+    renderSummary(data.schedule, data.settings);
+    renderTimeline(data.prices, data.schedule);
+  } catch {
+    showError('Could not load the charging plan. Please try again.');
+    timeline.innerHTML = '';
+  }
 }
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
 
-  await fetch('/api/settings', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      departureTime: departureInput.value,
-      chargingDurationHours: Number(durationInput.value)
-    })
-  });
+  try {
+    const response = await fetch('/api/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        departureTime: departureInput.value,
+        chargingDurationHours: Number(durationInput.value)
+      })
+    });
 
-  await loadPlan();
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.error || 'Could not save settings.');
+    }
+
+    await loadPlan();
+  } catch (error) {
+    showError(error.message || 'Could not update settings. Please try again.');
+  }
 });
 
 loadPlan();

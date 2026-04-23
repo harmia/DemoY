@@ -31,7 +31,7 @@ function calculateCheapestWindow(prices, departureTime, durationHours, fromDate 
     const selected = prices.slice(i, i + hours);
     const totalCost = selected.reduce((sum, p) => sum + p.price, 0);
 
-    // Choose the continuous block with the lowest total price.
+    // Choose the contiguous block with the lowest total price.
     if (!best || totalCost < best.totalCost) {
       best = {
         start: start.toISOString(),
